@@ -29,7 +29,8 @@
   (list "pict-lib"
         "racket-doc"
         "rackunit-lib"
-        "scribble-lib"))
+        "scribble-lib"
+        "syntax-color-doc"))
 
 
 (define racket-launcher-names
