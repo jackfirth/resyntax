@@ -135,15 +135,13 @@
   ;; Create expanded-id-table with all bound identifiers initialized to empty usage lists
   (define table (fully-expanded-syntax-id-table labeled-stx))
   
-  ;; For each usage, find its binding within the same phase and add it to the usage list
+  ;; For each usage, look up its binding within the same phase and add it to the usage list. Setting
+  ;; an existing key keeps the original key, so the table's keys are always the binding identifiers.
   (for ([used-id (in-stream (usage-site-identifiers labeled-stx))])
-    (define used-phase (syntax-property used-id 'phase))
-    (for ([bound-entry (in-expanded-id-table-phase table used-phase)])
-      (define bound-expanded-id (entry-key bound-entry))
-      (define bound-id (expanded-identifier-syntax bound-expanded-id))
-      (when (free-identifier=? bound-id used-id)
-        (define current-usages (entry-value bound-entry))
-        (expanded-id-table-set! table bound-expanded-id (cons used-id current-usages)))))
+    (define used-expanded-id (expanded-identifier used-id (syntax-property used-id 'phase)))
+    (define current-usages (expanded-id-table-ref table used-expanded-id #false))
+    (when current-usages
+      (expanded-id-table-set! table used-expanded-id (cons used-id current-usages))))
   
   table)
 
