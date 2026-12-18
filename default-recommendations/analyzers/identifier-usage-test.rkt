@@ -390,3 +390,18 @@ analysis-test: "disappeared use of macro"
 @inspect - m
 @property usage-count
 @assert 1
+
+
+analysis-test: "same-named variables in separate compile-time functions are counted separately"
+--------------------
+(require (for-syntax racket/base))
+(begin-for-syntax
+  (define (f x)
+    x)
+  (define (g x)
+    (list x x)))
+--------------------
+@within - (f x)
+@inspect - x
+@property usage-count
+@assert 1

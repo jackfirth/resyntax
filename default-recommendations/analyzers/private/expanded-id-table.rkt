@@ -45,7 +45,15 @@
 
 (struct expanded-identifier (syntax phase)
   #:transparent
-  #:guard (struct-guard/c identifier? (or/c exact-nonnegative-integer? #false)))
+  ;; These are constructed for every identifier in a module, so this is written by hand instead of with
+  ;; struct-guard/c, which is slow enough to show up in profiles.
+  #:guard
+  (λ (syntax phase name)
+    (unless (identifier? syntax)
+      (raise-argument-error name "identifier?" 0 syntax phase))
+    (unless (or (exact-nonnegative-integer? phase) (not phase))
+      (raise-argument-error name "(or/c exact-nonnegative-integer? #false)" 1 syntax phase))
+    (values syntax phase)))
 
 
 (struct expanded-id-table (table))
